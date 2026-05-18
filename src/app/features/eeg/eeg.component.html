@@ -1,0 +1,142 @@
+<div class="eeg-page">
+
+  <div class="page-header animate-fade-in">
+    <div>
+      <div class="page-breadcrumb mono text-muted" style="font-size:11px;letter-spacing:0.1em;margin-bottom:4px">
+        NEURO-LEM <span class="text-muted"> / </span><span class="text-cyan">EEG</span>
+      </div>
+      <h1 class="page-title">Eletroencefalograma</h1>
+      <p class="page-subtitle text-muted" style="font-size:12px">8 canais · Aquisição em tempo real · 256 Hz</p>
+    </div>
+    <div style="display:flex;align-items:center;gap:12px">
+      <div class="badge badge-active" style="gap:6px">
+        <div class="live-dot cyan"></div>
+        STREAMING ATIVO
+      </div>
+      <div class="dominant-band"
+           [style.border-color]="bandColors[dominantBand]"
+           [style.color]="bandColors[dominantBand]">
+        <mat-icon style="font-size:14px;width:14px;height:14px">trending_up</mat-icon>
+        <span class="mono" style="font-size:11px;font-weight:600">{{ dominantBand | uppercase }}</span>
+        <span class="mono text-muted" style="font-size:10px">dominante</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="gain-control glass-card animate-fade-in" style="animation-delay:0.05s;padding:14px 20px">
+    <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+      <mat-icon style="color:var(--cyan-dim)">tune</mat-icon>
+      <span class="mono text-muted" style="font-size:11px;text-transform:uppercase;letter-spacing:0.08em">Ganho do amplificador</span>
+      <mat-slider min="10" max="200" step="10" style="flex:1;min-width:150px;max-width:300px">
+        <input matSliderThumb [value]="gain()" (valueChange)="gain.set($event)"/>
+      </mat-slider>
+      <span class="mono text-cyan" style="font-size:14px;font-weight:600;min-width:60px">{{ gain() }}x</span>
+      <span class="mono text-muted" style="font-size:11px">Banda dominante:</span>
+      <span class="mono" style="font-size:13px;font-weight:600" [style.color]="bandColors[dominantBand]">{{ dominantBand | uppercase }}</span>
+    </div>
+  </div>
+
+  <mat-tab-group class="eeg-tabs animate-fade-in" style="animation-delay:0.1s" (selectedIndexChange)="activeTab.set($event)">
+
+    <!-- ── Channel Waveforms ── -->
+    <mat-tab label="Canais EEG">
+      <div class="channels-grid">
+        @for (ch of channels; track ch; let i = $index) {
+          <div class="channel-strip glass-card">
+            <div class="channel-header">
+              <div class="channel-dot"
+                   [style.background]="channelColors[ch]"
+                   [style.box-shadow]="'0 0 8px ' + channelColors[ch]"></div>
+              <span class="channel-label mono" [style.color]="channelColors[ch]">{{ ch }}</span>
+              <span class="channel-region mono text-muted">
+                {{ i < 2 ? 'Frontal' : i < 4 ? 'Frontal' : i < 6 ? 'Central' : 'Parietal' }}
+              </span>
+              <div style="margin-left:auto">
+                <div class="live-dot cyan" style="width:5px;height:5px"></div>
+              </div>
+            </div>
+            <div class="channel-canvas-wrap">
+              <canvas #channelCanvas></canvas>
+            </div>
+            <div class="channel-scale mono">−80 µV &nbsp;—&nbsp; +80 µV</div>
+          </div>
+        }
+      </div>
+    </mat-tab>
+
+    <!-- ── Band Power ── -->
+    <mat-tab label="Bandas de Frequência">
+      <div class="bands-grid">
+        @for (band of bands; track band) {
+          <div class="band-card glass-card">
+            <div class="band-header">
+              <div class="band-icon"
+                   [style.background]="'rgba(' + hexToRgb(bandColors[band]) + ',0.1)'"
+                   [style.border-color]="bandColors[band]">
+                <mat-icon [style.color]="bandColors[band]">waves</mat-icon>
+              </div>
+              <div class="band-info">
+                <span class="band-name mono" [style.color]="bandColors[band]">{{ band | titlecase }}</span>
+                <span class="band-freq mono text-muted">{{ bandLabels[band] }}</span>
+              </div>
+            </div>
+            <div class="band-value">
+              <span class="metric-value" [style.color]="bandColors[band]">
+                {{ getBandValue(band) | number:'1.1-1' }}
+              </span>
+              <span class="metric-unit">µV²</span>
+            </div>
+            <div class="band-sparkline">
+              <canvas #bandCanvas></canvas>
+            </div>
+            <div class="band-bar">
+              <div class="band-bar-fill"
+                   [style.width.%]="Math.min(100, getBandValue(band) / 35 * 100)"
+                   [style.background]="bandColors[band]"></div>
+            </div>
+          </div>
+        }
+      </div>
+    </mat-tab>
+
+    <!-- ── Topographic map ── -->
+    <mat-tab label="Mapa Topográfico">
+      <div class="topo-container glass-card" style="padding:24px">
+        <div class="topo-header">
+          <span class="mono" style="font-size:12px;letter-spacing:0.08em;color:var(--text-dim);text-transform:uppercase">
+            Distribuição Cortical · Banda {{ dominantBand | uppercase }}
+          </span>
+        </div>
+        <div class="topo-map">
+          <svg viewBox="0 0 300 300" class="topo-svg">
+            <ellipse cx="150" cy="155" rx="120" ry="130" fill="none" stroke="rgba(0,212,255,0.3)" stroke-width="1.5"/>
+            <path d="M140 27 L150 14 L160 27" fill="none" stroke="rgba(0,212,255,0.3)" stroke-width="1.5"/>
+            <path d="M30 155 Q20 145 20 155 Q20 165 30 165" fill="none" stroke="rgba(0,212,255,0.3)" stroke-width="1.5"/>
+            <path d="M270 155 Q280 145 280 155 Q280 165 270 165" fill="none" stroke="rgba(0,212,255,0.3)" stroke-width="1.5"/>
+            <line x1="150" y1="27" x2="150" y2="283" stroke="rgba(0,212,255,0.1)" stroke-width="0.5"/>
+            <line x1="30"  y1="155" x2="270" y2="155" stroke="rgba(0,212,255,0.1)" stroke-width="0.5"/>
+            @for (ep of electrodePositions; track ep.ch) {
+              <circle [attr.cx]="ep.x" [attr.cy]="ep.y" r="14"
+                      [attr.fill]="'rgba(' + hexToRgb(channelColors[ep.ch]) + ',0.6)'"
+                      [attr.stroke]="channelColors[ep.ch]" stroke-width="1.5" opacity="0.85"/>
+              <circle [attr.cx]="ep.x" [attr.cy]="ep.y" r="22"
+                      [attr.fill]="'rgba(' + hexToRgb(channelColors[ep.ch]) + ',0.06)'"
+                      [attr.stroke]="channelColors[ep.ch]" stroke-width="0.5" opacity="0.5"/>
+              <text [attr.x]="ep.x" [attr.y]="ep.y + 4" text-anchor="middle"
+                    fill="white" font-size="9" font-family="JetBrains Mono" font-weight="600">{{ ep.ch }}</text>
+            }
+          </svg>
+          <div class="topo-legend">
+            @for (ch of channels; track ch) {
+              <div class="topo-legend-item">
+                <div class="tl-dot" [style.background]="channelColors[ch]"></div>
+                <span class="mono" style="font-size:11px" [style.color]="channelColors[ch]">{{ ch }}</span>
+              </div>
+            }
+          </div>
+        </div>
+      </div>
+    </mat-tab>
+
+  </mat-tab-group>
+</div>

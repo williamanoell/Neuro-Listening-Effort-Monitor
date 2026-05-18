@@ -1,0 +1,120 @@
+.analysis-page {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  max-width: 1600px;
+}
+
+.page-title { font-size: 26px; font-weight: 700; letter-spacing: 0.04em; }
+.page-header { display: flex; align-items: flex-end; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+  gap: 14px;
+}
+
+.stat-card {
+  padding: 16px;
+
+  .sc-label {
+    font-size: 10px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 6px;
+  }
+
+  .sc-value-row {
+    display: flex;
+    align-items: baseline;
+    gap: 4px;
+    margin-bottom: 6px;
+  }
+
+  .sc-delta {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    font-size: 11px;
+
+    &.positive { color: #00ff88; }
+    &.negative { color: #ff3c5f; }
+  }
+}
+
+.effort-summary {
+  padding: 16px 20px;
+
+  .es-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    mat-icon { font-size: 20px; width: 20px; height: 20px; }
+  }
+}
+
+.analysis-charts-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.chart-panel {
+  padding: 18px;
+
+  .panel-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 14px;
+
+    mat-icon { font-size: 18px; width: 18px; height: 18px; }
+    span { font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; }
+  }
+}
+
+.chart-wide { grid-column: 1 / -1; }
+
+.dist-legend {
+  display: flex;
+  gap: 20px;
+  justify-content: center;
+  margin-top: 10px;
+  flex-wrap: wrap;
+
+  .dl-item { display: flex; align-items: center; gap: 6px; }
+  .dl-dot { width: 10px; height: 10px; border-radius: 50%; }
+}
+
+.method-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 14px;
+}
+
+.method-item {
+  padding: 12px;
+  background: rgba(0,212,255,0.04);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+
+  .mi-title {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    margin-bottom: 6px;
+    letter-spacing: 0.04em;
+  }
+
+  .mi-desc {
+    font-size: 12px;
+    line-height: 1.6;
+  }
+}
+
+@media (max-width: 900px) {
+  .analysis-charts-grid { grid-template-columns: 1fr; }
+  .chart-wide { grid-column: auto; }
+}

@@ -1,0 +1,191 @@
+.eeg-page {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  max-width: 1600px;
+}
+
+.page-title {
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.page-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.dominant-band {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border: 1px solid;
+  border-radius: 20px;
+  background: rgba(0,0,0,0.2);
+}
+
+// ─── Tabs ─────────────────────────────────────────────────────────────────────
+.eeg-tabs {
+  ::ng-deep {
+    .mat-mdc-tab-body-wrapper { padding-top: 20px; }
+    .mat-mdc-tab-header { background: transparent; }
+  }
+}
+
+// ─── Channels grid ────────────────────────────────────────────────────────────
+.channels-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+
+.channel-strip {
+  padding: 10px 14px;
+
+  .channel-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 6px;
+  }
+
+  .channel-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .channel-label {
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+  }
+
+  .channel-region {
+    font-size: 10px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .channel-canvas-wrap {
+    height: 80px;
+    position: relative;
+  }
+
+  .channel-scale {
+    font-size: 9px;
+    color: var(--text-muted);
+    text-align: center;
+    margin-top: 3px;
+  }
+}
+
+// ─── Bands grid ───────────────────────────────────────────────────────────────
+.bands-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 16px;
+}
+
+.band-card {
+  padding: 18px;
+
+  .band-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+
+  .band-icon {
+    width: 36px; height: 36px;
+    border-radius: 8px;
+    border: 1px solid;
+    display: flex; align-items: center; justify-content: center;
+
+    mat-icon { font-size: 18px; width: 18px; height: 18px; }
+  }
+
+  .band-name {
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+  }
+
+  .band-freq {
+    font-size: 10px;
+    letter-spacing: 0.04em;
+  }
+
+  .band-value {
+    display: flex;
+    align-items: baseline;
+    gap: 4px;
+    margin-bottom: 12px;
+  }
+
+  .band-sparkline {
+    height: 60px;
+    margin-bottom: 8px;
+  }
+
+  .band-bar {
+    height: 4px;
+    border-radius: 2px;
+    background: rgba(226,234,255,0.08);
+    overflow: hidden;
+
+    .band-bar-fill {
+      height: 100%;
+      border-radius: 2px;
+      transition: width 0.4s ease;
+      opacity: 0.8;
+    }
+  }
+}
+
+// ─── Topographic map ──────────────────────────────────────────────────────────
+.topo-container { max-width: 700px; margin: 0 auto; }
+
+.topo-header { margin-bottom: 20px; text-align: center; }
+
+.topo-map {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 32px;
+  flex-wrap: wrap;
+}
+
+.topo-svg {
+  width: 280px;
+  height: 280px;
+  filter: drop-shadow(0 0 20px rgba(0,212,255,0.1));
+}
+
+.topo-legend {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+
+  .topo-legend-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .tl-dot {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+  }
+}
+
+// ─── Responsive ───────────────────────────────────────────────────────────────
+@media (max-width: 900px) {
+  .channels-grid { grid-template-columns: 1fr; }
+}

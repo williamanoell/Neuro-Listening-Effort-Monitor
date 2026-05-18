@@ -1,0 +1,328 @@
+<div class="dashboard">
+
+  <!-- ─── Page header ────────────────────────────────────────────────────── -->
+  <div class="page-header animate-fade-in">
+    <div class="page-title-group">
+      <div class="page-breadcrumb mono">
+        <span class="text-muted">NEURO-LEM</span>
+        <span class="text-muted"> / </span>
+        <span class="text-cyan">DASHBOARD</span>
+      </div>
+      <h1 class="page-title">Central de Monitoramento</h1>
+      <p class="page-subtitle">Monitoramento fisiológico em tempo real · Esforço auditivo</p>
+    </div>
+    <div class="page-header-actions">
+      <div class="sample-rate mono">
+        <mat-icon style="font-size:14px;width:14px;height:14px">speed</mat-icon>
+        <span>{{ sampleRate() }} Hz</span>
+      </div>
+      @if (!isRecording) {
+        <button mat-stroked-button class="btn-start" (click)="startRecording()">
+          <mat-icon>fiber_manual_record</mat-icon>
+          Iniciar Sessão
+        </button>
+      }
+      @if (isRecording) {
+        <button mat-stroked-button class="btn-stop" (click)="stopRecording()">
+          <mat-icon>stop</mat-icon>
+          Encerrar &nbsp;<span class="mono">{{ elapsed }}</span>
+        </button>
+      }
+    </div>
+  </div>
+
+  <!-- ─── Session form (shown when not recording) ─────────────────────── -->
+  @if (!isRecording) {
+    <div class="session-setup glass-card animate-fade-in" style="animation-delay:0.05s">
+      <div class="setup-header">
+        <mat-icon class="setup-icon">tune</mat-icon>
+        <span class="setup-title mono">Configurar Sessão Experimental</span>
+      </div>
+      <form [formGroup]="sessionForm" class="setup-form">
+        <mat-form-field appearance="outline">
+          <mat-label>Participante</mat-label>
+          <mat-icon matPrefix>person</mat-icon>
+          <input matInput formControlName="participant" placeholder="P001"/>
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>Condição auditiva</mat-label>
+          <mat-icon matPrefix>hearing</mat-icon>
+          <mat-select formControlName="condition">
+            @for (c of conditions; track c) {
+              <mat-option [value]="c">{{ c }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+        <mat-form-field appearance="outline" class="notes-field">
+          <mat-label>Notas</mat-label>
+          <input matInput formControlName="notes" placeholder="Observações opcionais"/>
+        </mat-form-field>
+      </form>
+
+      <div class="snr-control">
+        <span class="snr-label mono">SNR (dB)</span>
+        <div class="snr-slider-row">
+          <span class="mono text-muted" style="font-size:11px">-10</span>
+          <mat-slider min="-10" max="30" step="1" class="snr-slider">
+            <input matSliderThumb [value]="snrDb()" (valueChange)="onSNRChange($event)"/>
+          </mat-slider>
+          <span class="mono text-muted" style="font-size:11px">+30</span>
+        </div>
+        <span class="snr-value mono text-cyan">{{ snrDb() }} dB</span>
+      </div>
+
+      <div class="effort-sim">
+        <span class="snr-label mono">Simular nível de esforço</span>
+        <div class="effort-btns">
+          @for (lvl of effortLevels; track lvl) {
+            <button class="effort-btn"
+                    [class.active]="effortLevel() === lvl"
+                    [class.low]="lvl === 'low'"
+                    [class.moderate]="lvl === 'moderate'"
+                    [class.high]="lvl === 'high'"
+                    (click)="setEffortLevel(lvl)">
+              {{ lvl === 'low' ? 'Baixo' : lvl === 'moderate' ? 'Moderado' : 'Alto' }}
+            </button>
+          }
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- ─── Recording active banner ─────────────────────────────────────────── -->
+  @if (isRecording) {
+    <div class="recording-active glass-card animate-fade-in">
+      <div class="rec-info">
+        <span class="live-dot red"></span>
+        <span class="mono rec-label">GRAVAÇÃO ATIVA</span>
+      </div>
+      <div class="rec-stats">
+        <div class="rec-stat">
+          <span class="stat-label mono">Tempo</span>
+          <span class="stat-val mono text-cyan">{{ elapsed }}</span>
+        </div>
+        <div class="rec-stat">
+          <span class="stat-label mono">Participante</span>
+          <span class="stat-val mono">{{ sessionForm.get('participant')?.value }}</span>
+        </div>
+        <div class="rec-stat">
+          <span class="stat-label mono">Condição</span>
+          <span class="stat-val mono">{{ sessionForm.get('condition')?.value }}</span>
+        </div>
+        <div class="rec-stat">
+          <span class="stat-label mono">Amostras</span>
+          <span class="stat-val mono text-green">{{ bufferCount }}</span>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- ─── Metric cards row ─────────────────────────────────────────────────── -->
+  <div class="metrics-grid animate-fade-in" style="animation-delay:0.1s">
+
+    <!-- Effort Index -->
+    <div class="metric-card glass-card"
+         [class.glow-red]="effortLevel()==='high'"
+         [class.glow-green]="effortLevel()==='low'">
+      <div class="mc-header">
+        <div class="mc-icon" style="background:rgba(0,212,255,0.1);border-color:rgba(0,212,255,0.2)">
+          <mat-icon style="color:#00d4ff">psychology</mat-icon>
+        </div>
+        <span class="mc-label mono">Índice de Esforço</span>
+        <div class="live-dot"
+             [class.red]="effortLevel()==='high'"
+             [class.orange]="effortLevel()==='moderate'"></div>
+      </div>
+      <div class="mc-value-row">
+        <span class="metric-value" [style.color]="effortColor">{{ effortIndex() | number:'1.1-1' }}</span>
+        <span class="metric-unit">/ 100</span>
+      </div>
+      <div class="mc-progress neuro-progress">
+        <div class="neuro-progress-fill"
+             [class.low]="effortLevel()==='low'"
+             [class.moderate]="effortLevel()==='moderate'"
+             [class.high]="effortLevel()==='high'"
+             [style.width.%]="effortIndex()"></div>
+      </div>
+      <div class="mc-footer">
+        <span class="badge"
+              [class.badge-low]="effortLevel()==='low'"
+              [class.badge-moderate]="effortLevel()==='moderate'"
+              [class.badge-high]="effortLevel()==='high'">
+          {{ effortLevel() === 'low' ? 'Baixo' : effortLevel() === 'moderate' ? 'Moderado' : 'Alto' }}
+        </span>
+      </div>
+    </div>
+
+    <!-- Heart Rate -->
+    <div class="metric-card glass-card">
+      <div class="mc-header">
+        <div class="mc-icon" style="background:rgba(255,60,95,0.1);border-color:rgba(255,60,95,0.2)">
+          <mat-icon style="color:#ff3c5f">favorite</mat-icon>
+        </div>
+        <span class="mc-label mono">Frequência Cardíaca</span>
+        <div class="live-dot red"></div>
+      </div>
+      <div class="mc-value-row">
+        <span class="metric-value" style="color:#ff3c5f">{{ heartRate() | number:'1.0-0' }}</span>
+        <span class="metric-unit">bpm</span>
+      </div>
+      <div class="mc-sub mono">
+        HRV: <span class="text-cyan">{{ hrv() | number:'1.1-1' }} ms</span>
+      </div>
+    </div>
+
+    <!-- Pupil Diameter -->
+    <div class="metric-card glass-card">
+      <div class="mc-header">
+        <div class="mc-icon" style="background:rgba(123,47,255,0.1);border-color:rgba(123,47,255,0.2)">
+          <mat-icon style="color:#7b2fff">remove_red_eye</mat-icon>
+        </div>
+        <span class="mc-label mono">Diâmetro Pupilar</span>
+        <div class="live-dot cyan"></div>
+      </div>
+      <div class="mc-value-row">
+        <span class="metric-value" style="color:#7b2fff">{{ pupilDiam() | number:'1.2-2' }}</span>
+        <span class="metric-unit">mm</span>
+      </div>
+      <div class="mc-sub mono">
+        PDI: <span class="text-cyan">{{ pupilPDI() | number:'1.1-1' }}%</span>
+      </div>
+    </div>
+
+    <!-- Beta Power -->
+    <div class="metric-card glass-card">
+      <div class="mc-header">
+        <div class="mc-icon" style="background:rgba(0,255,136,0.1);border-color:rgba(0,255,136,0.2)">
+          <mat-icon style="color:#00ff88">waves</mat-icon>
+        </div>
+        <span class="mc-label mono">Potência Beta EEG</span>
+        <div class="live-dot"></div>
+      </div>
+      <div class="mc-value-row">
+        <span class="metric-value" style="color:#00ff88">{{ betaPow() | number:'1.1-1' }}</span>
+        <span class="metric-unit">µV²</span>
+      </div>
+      <div class="mc-sub mono">
+        Alpha: <span class="text-cyan">{{ alphaPow() | number:'1.1-1' }} µV²</span>
+      </div>
+    </div>
+
+    <!-- Cognitive Load -->
+    <div class="metric-card glass-card">
+      <div class="mc-header">
+        <div class="mc-icon" style="background:rgba(255,214,10,0.1);border-color:rgba(255,214,10,0.2)">
+          <mat-icon style="color:#ffd60a">bolt</mat-icon>
+        </div>
+        <span class="mc-label mono">Carga Cognitiva</span>
+        <div class="live-dot orange"></div>
+      </div>
+      <div class="mc-value-row">
+        <span class="metric-value" style="color:#ffd60a">{{ cogLoad() | number:'1.1-1' }}</span>
+        <span class="metric-unit">%</span>
+      </div>
+      <div class="mc-progress neuro-progress">
+        <div class="neuro-progress-fill moderate" [style.width.%]="cogLoad()"></div>
+      </div>
+    </div>
+
+    <!-- Speech Intelligibility -->
+    <div class="metric-card glass-card">
+      <div class="mc-header">
+        <div class="mc-icon" style="background:rgba(0,102,255,0.1);border-color:rgba(0,102,255,0.2)">
+          <mat-icon style="color:#0066ff">record_voice_over</mat-icon>
+        </div>
+        <span class="mc-label mono">Inteligibilidade</span>
+        <div class="live-dot cyan"></div>
+      </div>
+      <div class="mc-value-row">
+        <span class="metric-value" style="color:#0066ff">{{ speechIntel() | number:'1.1-1' }}</span>
+        <span class="metric-unit">%</span>
+      </div>
+      <div class="mc-progress neuro-progress">
+        <div class="neuro-progress-fill low" [style.width.%]="speechIntel()"></div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ─── Charts row ───────────────────────────────────────────────────────── -->
+  <div class="charts-grid animate-fade-in" style="animation-delay:0.15s">
+
+    <div class="chart-card glass-card">
+      <div class="chart-header">
+        <div class="chart-title-group">
+          <span class="chart-title mono">Índice de Esforço Auditivo</span>
+          <span class="chart-subtitle mono text-muted">Série temporal · 50 Hz</span>
+        </div>
+        <div class="live-dot cyan"></div>
+      </div>
+      <div class="chart-body">
+        <canvas #effortChart></canvas>
+      </div>
+    </div>
+
+    <div class="chart-card glass-card">
+      <div class="chart-header">
+        <div class="chart-title-group">
+          <span class="chart-title mono">Frequência Cardíaca</span>
+          <span class="chart-subtitle mono text-muted">bpm · tempo real</span>
+        </div>
+        <div class="live-dot red"></div>
+      </div>
+      <div class="chart-body">
+        <canvas #hrChart></canvas>
+      </div>
+    </div>
+
+    <div class="chart-card glass-card">
+      <div class="chart-header">
+        <div class="chart-title-group">
+          <span class="chart-title mono">Bandas EEG</span>
+          <span class="chart-subtitle mono text-muted">Potência espectral</span>
+        </div>
+        <div class="live-dot"></div>
+      </div>
+      <div class="chart-body">
+        <canvas #bandChart></canvas>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ─── Patient status panel ─────────────────────────────────────────────── -->
+  <div class="status-panel glass-card animate-fade-in" style="animation-delay:0.2s">
+    <div class="sp-header">
+      <mat-icon style="color:var(--cyan)">monitor_heart</mat-icon>
+      <span class="mono" style="font-size:13px;font-weight:600;letter-spacing:0.08em">STATUS DO PARTICIPANTE</span>
+      <div class="live-dot cyan" style="margin-left:auto"></div>
+    </div>
+    <div class="sp-grid">
+      <div class="sp-item">
+        <span class="sp-label mono">Estado</span>
+        <span class="sp-val badge badge-active">Online</span>
+      </div>
+      <div class="sp-item">
+        <span class="sp-label mono">Qualidade sinal</span>
+        <span class="sp-val badge badge-low">Excelente</span>
+      </div>
+      <div class="sp-item">
+        <span class="sp-label mono">Eletrodos</span>
+        <span class="sp-val mono text-green">8/8 OK</span>
+      </div>
+      <div class="sp-item">
+        <span class="sp-label mono">Impedância</span>
+        <span class="sp-val mono text-cyan">2.3 kΩ</span>
+      </div>
+      <div class="sp-item">
+        <span class="sp-label mono">SNR</span>
+        <span class="sp-val mono text-cyan">{{ snrDb() }} dB</span>
+      </div>
+      <div class="sp-item">
+        <span class="sp-label mono">Protocolo</span>
+        <span class="sp-val mono">{{ sessionForm.get('condition')?.value }}</span>
+      </div>
+    </div>
+  </div>
+
+</div>

@@ -1,0 +1,146 @@
+<div class="shell" [class.sidebar-collapsed]="sidebarCollapsed()" [class.mobile-open]="mobileOpen()">
+
+  @if (mobileOpen()) {
+    <div class="mobile-overlay" (click)="toggleMobile()"></div>
+  }
+
+  <!-- ─── Sidebar ─────────────────────────────────────────────────────────── -->
+  <aside class="sidebar">
+    <!-- Logo -->
+    <div class="sidebar-logo">
+      <div class="logo-icon">
+        <svg viewBox="0 0 40 40" fill="none">
+          <circle cx="20" cy="20" r="18" stroke="#00d4ff" stroke-width="1" stroke-dasharray="3 2" opacity="0.5"/>
+          <path d="M5 20 Q9 13 13 20 Q17 27 20 20 Q23 13 27 20 Q31 27 35 20"
+                stroke="#00d4ff" stroke-width="2" stroke-linecap="round" fill="none"/>
+          <circle cx="20" cy="20" r="2.5" fill="#00d4ff"/>
+        </svg>
+      </div>
+      <div class="logo-text">
+        <span class="logo-name">NEURO<span class="text-cyan">LEM</span></span>
+        <span class="logo-version mono">v2.5.0</span>
+      </div>
+    </div>
+
+    <!-- Recording status -->
+    @if (isRecording) {
+      <div class="recording-banner">
+        <span class="live-dot red"></span>
+        <span class="mono recording-label">REC</span>
+        <span class="recording-time mono">{{ elapsed }}</span>
+      </div>
+    }
+
+    <!-- Nav -->
+    <nav class="sidebar-nav">
+      @for (item of navItems; track item.route) {
+        <a [routerLink]="item.route"
+           routerLinkActive="active"
+           class="nav-item"
+           [matTooltip]="sidebarCollapsed() ? item.label : ''"
+           matTooltipPosition="right"
+           (click)="mobileOpen.set(false)">
+          <mat-icon class="nav-icon">{{ item.icon }}</mat-icon>
+          <span class="nav-label">{{ item.label }}</span>
+          @if (item.badge) {
+            <span class="nav-badge">{{ item.badge }}</span>
+          }
+        </a>
+      }
+    </nav>
+
+    <div class="sidebar-spacer"></div>
+
+    <!-- System status -->
+    @if (!sidebarCollapsed()) {
+      <div class="system-status">
+        <div class="status-row">
+          <span class="live-dot cyan"></span>
+          <span class="status-label mono">Sistema Online</span>
+        </div>
+        <div class="status-row">
+          <mat-icon class="status-icon">memory</mat-icon>
+          <span class="status-label mono">CPU: 2.4%</span>
+        </div>
+        <div class="status-row">
+          <mat-icon class="status-icon">sensors</mat-icon>
+          <span class="status-label mono">Sensores: OK</span>
+        </div>
+      </div>
+    }
+
+    <!-- User profile -->
+    <div class="sidebar-user" [matMenuTriggerFor]="userMenu">
+      <div class="user-avatar">{{ userInitials }}</div>
+      @if (!sidebarCollapsed()) {
+        <div class="user-info">
+          <span class="user-name">{{ user?.name }}</span>
+          <span class="user-role mono">{{ user?.role }}</span>
+        </div>
+        <mat-icon class="user-chevron">expand_less</mat-icon>
+      }
+    </div>
+
+    <mat-menu #userMenu="matMenu" class="user-menu-panel">
+      <button mat-menu-item disabled>
+        <mat-icon>person</mat-icon>
+        <span>{{ user?.name }}</span>
+      </button>
+      <button mat-menu-item disabled>
+        <mat-icon>school</mat-icon>
+        <span>{{ user?.institution }}</span>
+      </button>
+      <mat-divider></mat-divider>
+      <button mat-menu-item (click)="logout()">
+        <mat-icon color="warn">logout</mat-icon>
+        <span>Sair</span>
+      </button>
+    </mat-menu>
+  </aside>
+
+  <!-- ─── Main content ──────────────────────────────────────────────────────── -->
+  <div class="main-wrapper">
+    <!-- Topbar -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <button mat-icon-button class="toggle-btn desktop-only" (click)="toggleSidebar()">
+          <mat-icon>{{ sidebarCollapsed() ? 'menu_open' : 'menu' }}</mat-icon>
+        </button>
+        <button mat-icon-button class="toggle-btn mobile-only" (click)="toggleMobile()">
+          <mat-icon>menu</mat-icon>
+        </button>
+      </div>
+
+      <div class="topbar-center">
+        <div class="system-clock mono">
+          <mat-icon style="font-size:14px;width:14px;height:14px;color:var(--cyan-dim)">schedule</mat-icon>
+          <span class="clock-time">{{ formattedTime }}</span>
+          <span class="clock-date text-muted">{{ formattedDate }}</span>
+        </div>
+      </div>
+
+      <div class="topbar-right">
+        @if (isRecording) {
+          <div class="recording-chip">
+            <span class="live-dot red"></span>
+            <span class="mono" style="font-size:11px;font-weight:600">GRAVANDO {{ elapsed }}</span>
+          </div>
+        }
+        <div class="signal-quality" matTooltip="Qualidade do sinal: Excelente">
+          <mat-icon style="color:var(--green)">signal_cellular_alt</mat-icon>
+        </div>
+        <button mat-icon-button matTooltip="Notificações" [matBadge]="'3'" matBadgeColor="warn" matBadgeSize="small">
+          <mat-icon>notifications_none</mat-icon>
+        </button>
+        <div class="topbar-avatar" (click)="logout()" [matTooltip]="'Sair: ' + user?.name">
+          {{ userInitials }}
+        </div>
+      </div>
+    </header>
+
+    <!-- Page content -->
+    <main class="page-content">
+      <router-outlet/>
+    </main>
+  </div>
+</div>

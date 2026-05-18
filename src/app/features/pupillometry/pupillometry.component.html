@@ -1,0 +1,131 @@
+<div class="pupi-page">
+  <div class="page-header animate-fade-in">
+    <div>
+      <div class="mono text-muted" style="font-size:11px;letter-spacing:0.1em;margin-bottom:4px">
+        NEURO-LEM / <span class="text-cyan">PUPILOMETRIA</span>
+      </div>
+      <h1 class="page-title">Pupilometria</h1>
+      <p class="text-muted" style="font-size:12px">Dilatação pupilar · Índice de carga cognitiva · 50 Hz</p>
+    </div>
+    <div class="badge badge-active" style="gap:6px">
+      <div class="live-dot cyan"></div>
+      <span class="mono">RASTREAMENTO ATIVO</span>
+    </div>
+  </div>
+
+  <div class="pupi-metrics animate-fade-in" style="animation-delay:0.05s">
+    <div class="pm-card glass-card">
+      <div class="pm-label mono">Olho Esquerdo</div>
+      <div style="display:flex;align-items:baseline;gap:4px">
+        <span class="metric-value" style="color:#7b2fff">{{ leftDiam() | number:'1.2-2' }}</span>
+        <span class="metric-unit">mm</span>
+      </div>
+      <div class="pupil-viz" style="border-color:#7b2fff">
+        <div class="pupil-inner"
+             [style.width.px]="leftDiam() * 12"
+             [style.height.px]="leftDiam() * 12"
+             style="background:radial-gradient(circle, #1a0a3a 60%, #7b2fff 100%)"></div>
+      </div>
+    </div>
+
+    <div class="pm-card glass-card">
+      <div class="pm-label mono">Olho Direito</div>
+      <div style="display:flex;align-items:baseline;gap:4px">
+        <span class="metric-value" style="color:#0066ff">{{ rightDiam() | number:'1.2-2' }}</span>
+        <span class="metric-unit">mm</span>
+      </div>
+      <div class="pupil-viz" style="border-color:#0066ff">
+        <div class="pupil-inner"
+             [style.width.px]="rightDiam() * 12"
+             [style.height.px]="rightDiam() * 12"
+             style="background:radial-gradient(circle, #0a1028 60%, #0066ff 100%)"></div>
+      </div>
+    </div>
+
+    <div class="pm-card glass-card">
+      <div class="pm-label mono">Diâmetro Médio</div>
+      <div style="display:flex;align-items:baseline;gap:4px">
+        <span class="metric-value" style="color:#00d4ff">{{ meanDiam() | number:'1.2-2' }}</span>
+        <span class="metric-unit">mm</span>
+      </div>
+      <div class="baseline-info mono" style="margin-top:8px">
+        Linha de base: <span class="text-cyan">{{ baseline() | number:'1.1-1' }} mm</span>
+      </div>
+    </div>
+
+    <div class="pm-card glass-card">
+      <div class="pm-label mono">Índice de Dilatação (PDI)</div>
+      <div style="display:flex;align-items:baseline;gap:4px">
+        <span class="metric-value" [style.color]="dilationColor">{{ pdi() | number:'1.1-1' }}</span>
+        <span class="metric-unit">%</span>
+      </div>
+      <div style="margin-top:8px">
+        <span class="badge"
+              [class.badge-low]="pdi() < 10"
+              [class.badge-moderate]="pdi() >= 10 && pdi() < 25"
+              [class.badge-high]="pdi() >= 25">
+          {{ dilationStatus }}
+        </span>
+      </div>
+      <div class="neuro-progress" style="margin-top:10px">
+        <div class="neuro-progress-fill"
+             [class.low]="pdi() < 10"
+             [class.moderate]="pdi() >= 10 && pdi() < 25"
+             [class.high]="pdi() >= 25"
+             [style.width.%]="Math.min(100, pdi() * 2)"></div>
+      </div>
+    </div>
+  </div>
+
+  <mat-tab-group class="animate-fade-in" style="animation-delay:0.1s">
+    <mat-tab label="Diâmetro Temporal">
+      <div class="chart-card glass-card" style="margin-top:16px;padding:20px">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:16px">
+          <mat-icon style="color:var(--cyan)">show_chart</mat-icon>
+          <span class="mono" style="font-size:12px;letter-spacing:0.08em;text-transform:uppercase">Diâmetro pupilar binocular</span>
+          <div class="live-dot cyan" style="margin-left:auto"></div>
+        </div>
+        <div style="height:260px;position:relative">
+          <canvas #timelineCanvas></canvas>
+        </div>
+      </div>
+    </mat-tab>
+
+    <mat-tab label="PDI ao longo do tempo">
+      <div class="chart-card glass-card" style="margin-top:16px;padding:20px">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:16px">
+          <mat-icon style="color:#ffd60a">timeline</mat-icon>
+          <span class="mono" style="font-size:12px;letter-spacing:0.08em;text-transform:uppercase">Pupil Dilation Index (PDI)</span>
+          <div class="live-dot orange" style="margin-left:auto"></div>
+        </div>
+        <div style="height:260px;position:relative">
+          <canvas #pdiCanvas></canvas>
+        </div>
+        <div style="margin-top:12px;padding:10px;background:rgba(255,214,10,0.05);border:1px solid rgba(255,214,10,0.15);border-radius:8px">
+          <p class="mono text-muted" style="font-size:11px;line-height:1.6">
+            O PDI (Pupil Dilation Index) representa a variação percentual do diâmetro pupilar em relação à linha de base.
+            Valores acima de 25% indicam alta carga cognitiva e esforço auditivo elevado.
+          </p>
+        </div>
+      </div>
+    </mat-tab>
+
+    <mat-tab label="Correlação PDI × Esforço">
+      <div class="chart-card glass-card" style="margin-top:16px;padding:20px">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:16px">
+          <mat-icon style="color:var(--cyan)">scatter_plot</mat-icon>
+          <span class="mono" style="font-size:12px;letter-spacing:0.08em;text-transform:uppercase">Correlação PDI × Índice de Esforço</span>
+        </div>
+        <div style="height:280px;position:relative">
+          <canvas #correlationCanvas></canvas>
+        </div>
+        <div style="margin-top:12px;padding:10px;background:rgba(0,212,255,0.05);border:1px solid var(--border);border-radius:8px">
+          <p class="mono text-muted" style="font-size:11px;line-height:1.6">
+            Diagrama de dispersão mostrando a correlação entre o índice de dilatação pupilar (PDI) e o índice
+            de esforço auditivo computado a partir das métricas EEG e comportamentais.
+          </p>
+        </div>
+      </div>
+    </mat-tab>
+  </mat-tab-group>
+</div>

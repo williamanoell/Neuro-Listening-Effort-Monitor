@@ -1,0 +1,160 @@
+<div class="sessions-page">
+
+  <div class="page-header animate-fade-in">
+    <div>
+      <div class="mono text-muted" style="font-size:11px;letter-spacing:0.1em;margin-bottom:4px">
+        NEURO-LEM / <span class="text-cyan">SESSÕES</span>
+      </div>
+      <h1 class="page-title">Histórico de Sessões</h1>
+      <p class="text-muted" style="font-size:12px">{{ sessionService.sessions().length }} sessão(ões) registrada(s)</p>
+    </div>
+    <button mat-stroked-button style="border-color:rgba(0,212,255,0.3);color:var(--cyan)"
+            (click)="exportAllReport()"
+            [disabled]="!sessionService.sessions().length"
+            matTooltip="Exportar relatório geral TXT">
+      <mat-icon>summarize</mat-icon>
+      Exportar Relatório
+    </button>
+  </div>
+
+  <div class="search-row animate-fade-in glass-card" style="animation-delay:0.05s;padding:12px 16px">
+    <mat-icon style="color:var(--text-muted)">search</mat-icon>
+    <input class="search-input mono"
+           placeholder="Buscar por participante, condição ou ID..."
+           [ngModel]="searchQuery()"
+           (ngModelChange)="searchQuery.set($event)"/>
+    <span class="mono text-muted" style="font-size:11px;white-space:nowrap">
+      {{ filteredSessions().length }} resultado(s)
+    </span>
+  </div>
+
+  @if (!sessionService.sessions().length) {
+    <div class="empty-state glass-card animate-fade-in">
+      <mat-icon class="empty-icon">folder_open</mat-icon>
+      <h3 class="empty-title">Nenhuma sessão registrada</h3>
+      <p class="empty-desc text-muted">
+        Inicie uma sessão no Dashboard para começar a coletar dados fisiológicos.
+      </p>
+    </div>
+  }
+
+  @if (sessionService.sessions().length) {
+    <div class="sessions-list animate-fade-in" style="animation-delay:0.1s">
+      @for (s of filteredSessions(); track s.id) {
+        <div class="session-row glass-card"
+             [class.selected]="selectedSession()?.id === s.id"
+             (click)="selectSession(s)">
+
+          <div class="sr-main">
+            <div class="sr-id">
+              <span class="mono text-cyan" style="font-size:12px;font-weight:600">{{ s.id.slice(0, 20) }}</span>
+            </div>
+            <div class="sr-info">
+              <div class="sri-row">
+                <mat-icon class="sri-icon">person</mat-icon>
+                <span class="mono">{{ s.participantId }}</span>
+              </div>
+              <div class="sri-row">
+                <mat-icon class="sri-icon">hearing</mat-icon>
+                <span class="mono">{{ s.condition }}</span>
+              </div>
+              <div class="sri-row">
+                <mat-icon class="sri-icon">schedule</mat-icon>
+                <span class="mono text-muted">{{ formatDate(s.startTime) }}</span>
+              </div>
+              <div class="sri-row">
+                <mat-icon class="sri-icon">timer</mat-icon>
+                <span class="mono text-muted">{{ formatDuration(s.duration) }}</span>
+              </div>
+            </div>
+
+            @if (s.summary) {
+              <div class="sr-summary">
+                <div class="ss-metric">
+                  <span class="ssm-label mono">Esforço médio</span>
+                  <span class="ssm-val mono"
+                        [class.text-green]="getEffortClass(s.summary.meanEffortIndex)==='low'"
+                        [class.text-yellow]="getEffortClass(s.summary.meanEffortIndex)==='moderate'"
+                        [class.text-red]="getEffortClass(s.summary.meanEffortIndex)==='high'">
+                    {{ s.summary.meanEffortIndex }}
+                  </span>
+                </div>
+                <div class="ss-metric">
+                  <span class="ssm-label mono">FC média</span>
+                  <span class="ssm-val mono">{{ s.summary.meanHeartRate }} bpm</span>
+                </div>
+                <div class="ss-metric">
+                  <span class="ssm-label mono">Pupila média</span>
+                  <span class="ssm-val mono">{{ s.summary.meanPupilDiameter }} mm</span>
+                </div>
+                <div class="ss-metric">
+                  <span class="ssm-label mono">Amostras</span>
+                  <span class="ssm-val mono text-cyan">{{ s.snapshots.length }}</span>
+                </div>
+              </div>
+            }
+
+            <div class="sr-actions">
+              <button mat-icon-button matTooltip="Exportar CSV" (click)="exportCSV(s, $event)">
+                <mat-icon style="color:var(--green)">file_download</mat-icon>
+              </button>
+              <button mat-icon-button matTooltip="Exportar JSON" (click)="exportJSON(s, $event)">
+                <mat-icon style="color:var(--cyan)">data_object</mat-icon>
+              </button>
+              <button mat-icon-button matTooltip="Remover sessão" (click)="deleteSession(s, $event)">
+                <mat-icon style="color:var(--red)">delete_outline</mat-icon>
+              </button>
+            </div>
+          </div>
+
+          @if (selectedSession()?.id === s.id && s.summary) {
+            <div class="sr-detail">
+              <div class="neuro-divider"></div>
+              <div class="sd-grid">
+                <div class="sd-section">
+                  <span class="sd-section-title mono">Distribuição do Esforço</span>
+                  <div class="effort-dist">
+                    <div class="ed-bar">
+                      <div class="ed-segment low" [style.width.%]="s.summary.effortDistribution.low"></div>
+                      <div class="ed-segment moderate" [style.width.%]="s.summary.effortDistribution.moderate"></div>
+                      <div class="ed-segment high" [style.width.%]="s.summary.effortDistribution.high"></div>
+                    </div>
+                    <div class="ed-labels">
+                      <span class="mono text-green" style="font-size:11px">Baixo {{ s.summary.effortDistribution.low }}%</span>
+                      <span class="mono text-yellow" style="font-size:11px">Mod. {{ s.summary.effortDistribution.moderate }}%</span>
+                      <span class="mono text-red" style="font-size:11px">Alto {{ s.summary.effortDistribution.high }}%</span>
+                    </div>
+                  </div>
+                </div>
+                <div class="sd-section">
+                  <span class="sd-section-title mono">Métricas Extremas</span>
+                  <div style="display:flex;gap:20px;flex-wrap:wrap">
+                    <div>
+                      <span class="mono text-muted" style="font-size:10px">MÍNIMO</span>
+                      <div class="mono text-green" style="font-size:16px;font-weight:600">{{ s.summary.minEffortIndex }}</div>
+                    </div>
+                    <div>
+                      <span class="mono text-muted" style="font-size:10px">MÉDIO</span>
+                      <div class="mono text-cyan" style="font-size:16px;font-weight:600">{{ s.summary.meanEffortIndex }}</div>
+                    </div>
+                    <div>
+                      <span class="mono text-muted" style="font-size:10px">MÁXIMO</span>
+                      <div class="mono text-red" style="font-size:16px;font-weight:600">{{ s.summary.maxEffortIndex }}</div>
+                    </div>
+                  </div>
+                </div>
+                @if (s.notes) {
+                  <div class="sd-section">
+                    <span class="sd-section-title mono">Observações</span>
+                    <p class="mono text-muted" style="font-size:12px;line-height:1.5">{{ s.notes }}</p>
+                  </div>
+                }
+              </div>
+            </div>
+          }
+        </div>
+      }
+    </div>
+  }
+
+</div>

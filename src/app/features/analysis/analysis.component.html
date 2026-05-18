@@ -1,0 +1,134 @@
+<div class="analysis-page">
+
+  <div class="page-header animate-fade-in">
+    <div>
+      <div class="mono text-muted" style="font-size:11px;letter-spacing:0.1em;margin-bottom:4px">
+        NEURO-LEM / <span class="text-cyan">ANÁLISE</span>
+      </div>
+      <h1 class="page-title">Módulo de Análise</h1>
+      <p class="text-muted" style="font-size:12px">Índices de esforço · Correlações fisiológicas · Análise estatística</p>
+    </div>
+    <div class="badge badge-active" style="gap:6px">
+      <div class="live-dot cyan"></div>
+      <span class="mono">PROCESSANDO EM TEMPO REAL</span>
+    </div>
+  </div>
+
+  <div class="stats-grid animate-fade-in" style="animation-delay:0.05s">
+    @for (s of stats; track s.label) {
+      <div class="stat-card glass-card">
+        <div class="sc-label mono">{{ s.label }}</div>
+        <div class="sc-value-row">
+          <span class="metric-value" [style.color]="s.color">{{ s.value | number:'1.1-1' }}</span>
+          <span class="metric-unit">{{ s.unit }}</span>
+        </div>
+        <div class="sc-delta"
+             [class.positive]="(s.delta ?? 0) >= 0"
+             [class.negative]="(s.delta ?? 0) < 0">
+          <mat-icon style="font-size:12px;width:12px;height:12px">
+            {{ (s.delta ?? 0) >= 0 ? 'arrow_upward' : 'arrow_downward' }}
+          </mat-icon>
+          <span class="mono">{{ s.delta | number:'1.1-1' }}</span>
+        </div>
+      </div>
+    }
+  </div>
+
+  <div class="effort-summary glass-card animate-fade-in" style="animation-delay:0.1s">
+    <div class="es-header">
+      <mat-icon [style.color]="effortColor">psychology</mat-icon>
+      <span class="mono" style="font-size:13px;font-weight:600;letter-spacing:0.06em;text-transform:uppercase">
+        Índice de Esforço Auditivo
+      </span>
+      <div style="margin-left:auto;display:flex;align-items:center;gap:10px">
+        <span class="metric-value" [style.color]="effortColor">{{ effort() | number:'1.1-1' }}</span>
+        <span class="badge"
+              [class.badge-low]="effortLevel()==='low'"
+              [class.badge-moderate]="effortLevel()==='moderate'"
+              [class.badge-high]="effortLevel()==='high'">
+          {{ effortLevel() === 'low' ? 'Baixo' : effortLevel() === 'moderate' ? 'Moderado' : 'Alto' }}
+        </span>
+      </div>
+    </div>
+    <div class="neuro-progress" style="height:10px;margin-top:8px">
+      <div class="neuro-progress-fill"
+           [class.low]="effortLevel()==='low'"
+           [class.moderate]="effortLevel()==='moderate'"
+           [class.high]="effortLevel()==='high'"
+           [style.width.%]="effort()"></div>
+    </div>
+    <div style="display:flex;justify-content:space-between;margin-top:6px">
+      <span class="mono text-muted" style="font-size:10px">0 — REPOUSO</span>
+      <span class="mono text-muted" style="font-size:10px">100 — MÁXIMO ESFORÇO</span>
+    </div>
+  </div>
+
+  <div class="analysis-charts-grid animate-fade-in" style="animation-delay:0.15s">
+    <div class="chart-panel glass-card">
+      <div class="panel-header">
+        <mat-icon style="color:var(--cyan)">radar</mat-icon>
+        <span class="mono">Perfil Fisiológico</span>
+      </div>
+      <div style="height:280px">
+        <canvas #radarCanvas></canvas>
+      </div>
+    </div>
+
+    <div class="chart-panel glass-card">
+      <div class="panel-header">
+        <mat-icon style="color:var(--cyan)">donut_large</mat-icon>
+        <span class="mono">Distribuição do Esforço</span>
+      </div>
+      <div style="height:240px">
+        <canvas #distributionCanvas></canvas>
+      </div>
+      <div class="dist-legend">
+        <div class="dl-item">
+          <div class="dl-dot" style="background:#00ff88"></div>
+          <span class="mono" style="font-size:11px">Baixo: <strong style="color:#00ff88">{{ lowPct }}%</strong></span>
+        </div>
+        <div class="dl-item">
+          <div class="dl-dot" style="background:#ffd60a"></div>
+          <span class="mono" style="font-size:11px">Moderado: <strong style="color:#ffd60a">{{ modPct }}%</strong></span>
+        </div>
+        <div class="dl-item">
+          <div class="dl-dot" style="background:#ff3c5f"></div>
+          <span class="mono" style="font-size:11px">Alto: <strong style="color:#ff3c5f">{{ highPct }}%</strong></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="chart-panel chart-wide glass-card">
+      <div class="panel-header">
+        <mat-icon style="color:var(--cyan)">trending_up</mat-icon>
+        <span class="mono">Tendência do Esforço Auditivo</span>
+        <div class="live-dot cyan" style="margin-left:auto"></div>
+      </div>
+      <div style="height:200px">
+        <canvas #trendCanvas></canvas>
+      </div>
+    </div>
+  </div>
+
+  <div class="methodology glass-card animate-fade-in" style="animation-delay:0.2s;padding:20px">
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px">
+      <mat-icon style="color:var(--cyan-dim)">science</mat-icon>
+      <span class="mono" style="font-size:11px;text-transform:uppercase;letter-spacing:0.08em;color:var(--text-dim)">Metodologia de Cálculo</span>
+    </div>
+    <div class="method-grid">
+      <div class="method-item">
+        <span class="mi-title mono text-cyan">Índice de Esforço (IEA)</span>
+        <p class="mi-desc text-muted">Combinação ponderada de métricas EEG (razão beta/alpha, potência theta), pupilometria (PDI) e frequência cardíaca (HRV) normalizada por SNR acústico.</p>
+      </div>
+      <div class="method-item">
+        <span class="mi-title mono text-cyan">Razão Beta/Alpha (β/α)</span>
+        <p class="mi-desc text-muted">Indicador neurofisiológico de ativação cognitiva. Valores elevados correlacionam-se com maior demanda de processamento auditivo central.</p>
+      </div>
+      <div class="method-item">
+        <span class="mi-title mono text-cyan">PDI (Pupil Dilation Index)</span>
+        <p class="mi-desc text-muted">Variação percentual do diâmetro pupilar em relação à linha de base do participante. Marcador fisiológico confiável de carga cognitiva.</p>
+      </div>
+    </div>
+  </div>
+
+</div>

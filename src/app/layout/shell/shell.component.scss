@@ -1,0 +1,389 @@
+$sidebar-w: 240px;
+$sidebar-collapsed-w: 64px;
+$topbar-h: 56px;
+
+// ─── Shell layout ────────────────────────────────────────────────────────────
+.shell {
+  display: flex;
+  height: 100vh;
+  overflow: hidden;
+  background: var(--bg-dark);
+}
+
+// ─── Mobile overlay ──────────────────────────────────────────────────────────
+.mobile-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.7);
+  z-index: 99;
+  backdrop-filter: blur(2px);
+}
+
+// ─── Sidebar ─────────────────────────────────────────────────────────────────
+.sidebar {
+  width: $sidebar-w;
+  height: 100vh;
+  background: rgba(8, 16, 32, 0.98);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  transition: width 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  overflow: hidden;
+  position: relative;
+  z-index: 100;
+
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0; right: 0;
+    width: 1px; height: 100%;
+    background: linear-gradient(180deg, transparent, rgba(0,212,255,0.3) 30%, rgba(0,212,255,0.3) 70%, transparent);
+    pointer-events: none;
+  }
+}
+
+.shell.sidebar-collapsed .sidebar { width: $sidebar-collapsed-w; }
+
+// ─── Logo ─────────────────────────────────────────────────────────────────────
+.sidebar-logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 16px 14px;
+  border-bottom: 1px solid var(--border);
+  min-height: $topbar-h;
+  overflow: hidden;
+
+  .logo-icon {
+    width: 36px;
+    height: 36px;
+    flex-shrink: 0;
+    svg { width: 100%; height: 100%; }
+  }
+
+  .logo-text {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    white-space: nowrap;
+  }
+
+  .logo-name {
+    font-family: var(--font-display);
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    color: var(--text);
+    line-height: 1.1;
+  }
+
+  .logo-version {
+    font-size: 9px;
+    color: var(--text-muted);
+    letter-spacing: 0.12em;
+  }
+}
+
+// ─── Recording banner ─────────────────────────────────────────────────────────
+.recording-banner {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  background: rgba(255, 60, 95, 0.08);
+  border-bottom: 1px solid rgba(255, 60, 95, 0.2);
+  overflow: hidden;
+
+  .recording-label {
+    font-size: 10px;
+    font-weight: 700;
+    color: #ff3c5f;
+    letter-spacing: 0.12em;
+  }
+
+  .recording-time {
+    font-size: 10px;
+    color: var(--text-dim);
+    margin-left: auto;
+  }
+}
+
+// ─── Nav ─────────────────────────────────────────────────────────────────────
+.sidebar-nav {
+  padding: 12px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+  overflow-y: auto;
+}
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 10px;
+  border-radius: var(--radius-md);
+  color: var(--text-muted);
+  text-decoration: none;
+  transition: var(--transition);
+  position: relative;
+  white-space: nowrap;
+  overflow: hidden;
+
+  .nav-icon { font-size: 20px; width: 20px; height: 20px; flex-shrink: 0; }
+  .nav-label { font-size: 13px; font-weight: 500; letter-spacing: 0.02em; }
+
+  .nav-badge {
+    margin-left: auto;
+    background: var(--cyan);
+    color: var(--bg-dark);
+    border-radius: 10px;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 1px 6px;
+    min-width: 18px;
+    text-align: center;
+  }
+
+  &:hover {
+    background: rgba(0, 212, 255, 0.06);
+    color: var(--text);
+  }
+
+  &.active {
+    background: rgba(0, 212, 255, 0.1);
+    color: var(--cyan);
+
+    &::before {
+      content: '';
+      position: absolute;
+      left: 0; top: 20%; bottom: 20%;
+      width: 3px;
+      border-radius: 0 2px 2px 0;
+      background: var(--cyan);
+      box-shadow: 0 0 8px var(--cyan);
+    }
+
+    .nav-icon { color: var(--cyan); }
+  }
+}
+
+.sidebar-spacer { flex: 1; }
+
+// ─── System status ────────────────────────────────────────────────────────────
+.system-status {
+  padding: 10px 14px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+
+  .status-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .status-label {
+    font-size: 10px;
+    color: var(--text-muted);
+    letter-spacing: 0.06em;
+  }
+
+  .status-icon {
+    font-size: 12px;
+    width: 12px;
+    height: 12px;
+    color: var(--text-muted);
+  }
+}
+
+// ─── User profile ─────────────────────────────────────────────────────────────
+.sidebar-user {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  border-top: 1px solid var(--border);
+  cursor: pointer;
+  transition: var(--transition);
+  overflow: hidden;
+
+  &:hover { background: rgba(0, 212, 255, 0.04); }
+
+  .user-avatar {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    background: linear-gradient(135deg, #0066ff, #00d4ff);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 700;
+    color: white;
+    flex-shrink: 0;
+    letter-spacing: 0.05em;
+  }
+
+  .user-info {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    overflow: hidden;
+  }
+
+  .user-name {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .user-role {
+    font-size: 10px;
+    color: var(--cyan-dim);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+
+  .user-chevron {
+    font-size: 16px;
+    width: 16px;
+    height: 16px;
+    color: var(--text-muted);
+    margin-left: auto;
+  }
+}
+
+// ─── Main wrapper ─────────────────────────────────────────────────────────────
+.main-wrapper {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  min-width: 0;
+}
+
+// ─── Topbar ───────────────────────────────────────────────────────────────────
+.topbar {
+  height: $topbar-h;
+  background: rgba(8, 16, 32, 0.9);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  padding: 0 16px;
+  gap: 12px;
+  backdrop-filter: blur(8px);
+  flex-shrink: 0;
+
+  &::after {
+    content: '';
+    position: absolute;
+    left: 0; right: 0;
+    bottom: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(0,212,255,0.3) 30%, rgba(0,212,255,0.3) 70%, transparent);
+  }
+}
+
+.topbar-left, .topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.topbar-center {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+}
+
+.toggle-btn { color: var(--text-dim); }
+
+.system-clock {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  background: rgba(0, 212, 255, 0.05);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+
+  .clock-time {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text);
+    letter-spacing: 0.05em;
+  }
+
+  .clock-date {
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-left: 4px;
+  }
+}
+
+.recording-chip {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  background: rgba(255, 60, 95, 0.1);
+  border: 1px solid rgba(255, 60, 95, 0.3);
+  border-radius: 20px;
+  color: #ff3c5f;
+}
+
+.signal-quality mat-icon { font-size: 20px; }
+
+.topbar-avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  background: linear-gradient(135deg, #0066ff, #00d4ff);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 700;
+  color: white;
+  cursor: pointer;
+  letter-spacing: 0.05em;
+  transition: var(--transition);
+
+  &:hover { transform: scale(1.05); box-shadow: 0 0 10px rgba(0,212,255,0.3); }
+}
+
+// ─── Page content ─────────────────────────────────────────────────────────────
+.page-content {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 24px;
+}
+
+// ─── Responsive ───────────────────────────────────────────────────────────────
+.desktop-only { display: flex; }
+.mobile-only { display: none; }
+
+@media (max-width: 768px) {
+  .sidebar {
+    position: fixed;
+    left: -$sidebar-w;
+    transition: left 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    z-index: 100;
+  }
+
+  .shell.mobile-open .sidebar { left: 0; }
+  .shell.sidebar-collapsed .sidebar { width: $sidebar-w; }
+
+  .desktop-only { display: none; }
+  .mobile-only { display: flex; }
+
+  .page-content { padding: 16px; }
+}
